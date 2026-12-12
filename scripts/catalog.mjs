@@ -20,23 +20,24 @@ function readRecipe(path, type) {
   const repo = [url, homepage].map(s => s?.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)(?:\/|$)/)?.[1]).find(Boolean);
   const revision = ruby.match(/^\s*revision\s+(\d+)/m)?.[1];
   const name = field('name') || ruby.match(/^class\s+(\w+)\s*<\s*Formula\b/m)?.[1];
-  const conditional = /^\s*(?:on_\w+\b|if |unless |case )/m.test(ruby);
+  const conditional = /^\s*(?:on_(?!macos\b|linux\b)\w+\b|if |unless |case )/m.test(ruby);
   const os = new Set();
   const cpus = new Set();
   if (!conditional) {
+    if (/^\s*on_macos do$/m.test(ruby)) os.add('macOS');
+    if (/^\s*on_linux do$/m.test(ruby)) os.add('Linux');
     if (/^\s*depends_on\s+(?::macos\b|(?:maximum_)?macos:)/m.test(ruby)) os.add('macOS');
     if (/^\s*depends_on\s+:linux\b/m.test(ruby)) os.add('Linux');
     if (!os.size && type === 'Cask' && /[-_]macos[-_].*\.dmg$/i.test(url) && field('app')?.endsWith('.app')) os.add('macOS');
     const arch = ruby.match(/^\s*depends_on\s+arch:\s*(\[[^\]]+\]|:\w+)/m)?.[1];
     const declarations = ruby.replace(/,\s*\n\s*(?=(?:arm|intel):)/g, ', ');
     const variants = declarations.match(/^\s*arch\s+((?:arm|intel):.*)$/m)?.[1];
-    const checksums = declarations.match(/^\s*sha256\s+((?:arm|intel):.*)$/m)?.[1];
     if (arch) {
       if (/:arm64\b/.test(arch)) cpus.add('arm64');
       if (/:(?:intel|x86_64)\b/.test(arch)) cpus.add('x86_64');
-    } else if (url.includes('#{arch}') && variants && checksums) {
-      if (/\barm:\s*["'](?:arm64|aarch64)["']/.test(variants) && /\barm:/.test(checksums)) cpus.add('arm64');
-      if (/\bintel:\s*["'](?:x64|x86_64|amd64)["']/.test(variants) && /\bintel:/.test(checksums)) cpus.add('x86_64');
+    } else if (url.includes('#{arch}') && variants) {
+      if (/\barm:\s*["'](?:arm64|aarch64)["']/.test(variants)) cpus.add('arm64');
+      if (/\bintel:\s*["'](?:x64|x86_64|amd64)["']/.test(variants)) cpus.add('x86_64');
     }
   }
   let displayVersion;
@@ -47,10 +48,12 @@ function readRecipe(path, type) {
     }
   }
   const tag = url.match(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/download\/([^/#]+)\//)?.[1];
-  const platform = os.size === 1 ? [...os][0] : undefined;
-  const cpu = [...cpus].map(c => platform === 'macOS' ? (c === 'arm64' ? 'Apple Silicon' : 'Intel') : c).join(' / ');
-  const install = platform && cpu ? 'brew install ' + (type === 'Cask' ? '--cask ' : '') + 'selfemo/tap/' + token : undefined;
-  return { tag, platform, cpu, install, token, path, type, name, homepage, repo, desc: field('desc'), os, cpus, version: displayVersion };
+  const install = 'brew install ' + (type === 'Cask' && os.size === 1 ? '--cask ' : '') + 'selfemo/tap/' + token;
+  const installs = cpus.size ? [...os].map(platform => ({
+    os: platform, type, install, version: displayVersion,
+    cpu: [...cpus].map(c => platform === 'macOS' ? (c === 'arm64' ? 'Apple Silicon' : 'Intel') : c).join(' / '),
+  })) : [];
+  return { tag, installs, token, path, type, name, homepage, repo, desc: field('desc'), os, cpus, version: displayVersion };
 }
 
 const recipes = [];

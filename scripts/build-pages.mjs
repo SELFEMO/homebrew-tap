@@ -52,10 +52,9 @@ for (const { title, group, zh } of software) {
   const product = products[repo];
   const source = repo ? 'https://github.com/' + repo : 'https://github.com/SELFEMO/homebrew-tap/blob/main/' + path;
   const website = product?.website || (homepage?.startsWith('https://') && homepage !== source ? homepage : undefined);
-  const installs = [];
+  const installs = group.flatMap(recipe => recipe.installs);
   const downloads = new Set();
-  for (const { platform, cpu, type, install, version, tag } of group) {
-    if (install) installs.push({ os: platform, cpu, type, install, version });
+  for (const { tag } of group) {
     if (!repo || !tag) continue;
     const url = source + '/releases/tag/' + tag;
     if (!releases.has(url)) {
