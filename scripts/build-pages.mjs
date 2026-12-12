@@ -3,14 +3,17 @@ import { join } from 'node:path';
 import { root, software, totals } from './catalog.mjs';
 
 const offline = process.argv.includes('--offline');
+const desktopPlatforms = ['Windows', 'macOS', 'Linux'];
 const products = {
   'SELFEMO/ClipAnchor': {
+    platforms: desktopPlatforms,
     icon: 'clipanchor-icon.png',
     website: 'https://selfemo.github.io/ClipAnchor/',
     en: 'Pin text, images and files above other windows and find them again in your clipboard history.',
     zh: '将文本、图片和文件置顶于其他窗口之上，随时从剪贴板历史中找回。',
   },
   'SELFEMO/privacy_watermark_codec': {
+    platforms: desktopPlatforms,
     icon: 'privacy-watermark-icon.png',
     website: 'https://selfemo.github.io/privacy_watermark_codec/',
     en: 'Embed and recover encrypted, invisible watermarks in photos and videos. Inspect changes locally.',
@@ -76,8 +79,13 @@ for (const { title, group, zh } of software) {
     }
     downloads.add(releases.get(url));
   }
+  const supported = new Set(product?.platforms);
+  for (const { os } of installs) supported.add(os);
+  for (const release of downloads) {
+    for (const { os } of release.rows) supported.add(os);
+  }
   apps.push({
-    title, source, website, icon: product?.icon,
+    title, source, website, icon: product?.icon, platforms: [...supported],
     guide: product ? source + '/blob/main/' : undefined,
     en: product?.en || desc, zh: product?.zh || zh || desc,
     versions: [...new Set(group.map(r => r.version).filter(Boolean))],

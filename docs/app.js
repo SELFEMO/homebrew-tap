@@ -9,8 +9,10 @@ try {
 } catch {
   // Preferences can be blocked for local files.
 }
-let lang = params.searchParams.get('lang') || preferences?.getItem('selfemo-lang');
-if (!languages.includes(lang)) lang = 'en';
+const browserLanguage = navigator.languages?.[0] || navigator.language;
+let lang = [params.searchParams.get('lang'), preferences?.getItem('selfemo-lang'), browserLanguage]
+  .map(value => value?.toLowerCase().split(/[-_]/)[0])
+  .find(value => languages.includes(value)) || 'en';
 let theme = preferences?.getItem('selfemo-theme');
 if (!themes.includes(theme)) theme = 'system';
 let filter = 'All';
@@ -85,6 +87,10 @@ function card(app) {
       ${image}
       <div><h3>${title}</h3><span class="version">${versions || t('Unknown version', '版本未知')}</span></div>
     </div>
+    ${app.platforms.length ? `<div class="platforms">
+      ${t('Available on', '支持系统')}
+      ${app.platforms.map(os => `<span>${escape(os)}</span>`).join('')}
+    </div>` : ''}
     <p>${escape(app[lang] || '')}</p>
     <h4>${icon('terminal')} ${t('Install with Homebrew', '通过 Homebrew 安装')}</h4>
     ${installs || `<p>${t('Check the recipe for platform requirements.', '请查看配方中的平台要求。')}</p>`}
@@ -99,11 +105,19 @@ function card(app) {
 }
 
 function renderCards() {
+  if (!Array.isArray(window.catalog)) {
+    $('#filters').hidden = true;
+    const readme = t('README.md', 'README.zh-CN.md');
+    $('#cards').innerHTML = `<p class="catalog-error">
+      ${t('The software catalog could not load.', '软件目录加载失败。')}
+      <a href="${tap}/blob/main/${readme}#catalog">${t('View installation commands on GitHub', '在 GitHub 查看软件与安装命令')} ${icon('arrow')}</a>
+    </p>`;
+    return;
+  }
   const apps = window.catalog.filter(app => {
     if (filter === 'All') return true;
     if (filter === 'Homebrew') return app.installs.length > 0;
-    return app.installs.some(item => item.os === filter) ||
-      app.releases.some(release => release.rows.some(row => row.os === filter));
+    return app.platforms.includes(filter);
   });
   $('#cards').innerHTML = apps.map(card).join('') ||
     `<p>${t('No confirmed packages for this selection.', '当前筛选条件下暂无已确认的安装包。')}</p>`;
