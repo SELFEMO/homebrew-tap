@@ -1,184 +1,98 @@
 <h1 align="center">SELFEMO Homebrew Tap</h1>
 
-<p align="center">Install SELFEMO’s open-source apps and developer tools on macOS and Linux.</p>
+<p align="center">Install and update SELFEMO’s open-source software on macOS and Linux.</p>
 
 <p align="center"><strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a></p>
 
 <p align="center">
-  <a href="https://selfemo.github.io/homebrew-tap/?lang=en">Website</a> ·
+  <a href="https://selfemo.github.io/homebrew-tap/?lang=en#software">Browse software</a> ·
   <a href="#start">Quick start</a> ·
-  <a href="#catalog">Software catalog</a> ·
-  <a href="https://github.com/SELFEMO/homebrew-tap/wiki/Home">Documentation</a> ·
-  <a href="#support">Support</a>
+  <a href="#updates">How updates work</a> ·
+  <a href="https://github.com/SELFEMO/homebrew-tap/wiki/Home">Wiki</a> ·
+  <a href="https://github.com/SELFEMO/homebrew-tap/issues">Support</a>
 </p>
 
-<!-- TAP-BADGES:START -->
+[![Homebrew](https://img.shields.io/badge/Homebrew-selfemo%2Ftap-805324?style=flat-square&logo=homebrew)](https://brew.sh/)
+[![Deploy Pages](https://github.com/SELFEMO/homebrew-tap/actions/workflows/deploy-pages.yml/badge.svg?branch=main)](https://github.com/SELFEMO/homebrew-tap/actions/workflows/deploy-pages.yml)
 
-[![Homebrew](https://img.shields.io/badge/Homebrew-selfemo%2Ftap-805324?style=flat-square&logo=homebrew)](https://brew.sh/) [![macOS](https://img.shields.io/badge/macOS-24465C?style=flat-square)](#macos) [![Linux](https://img.shields.io/badge/Linux-24465C?style=flat-square)](#linux) [![Software 2](https://img.shields.io/badge/Software-2-087E78?style=flat-square)](#catalog) [![Casks 2](https://img.shields.io/badge/Casks-2-087E78?style=flat-square)](#catalog) [![Formulae 1](https://img.shields.io/badge/Formulae-1-087E78?style=flat-square)](#catalog)
+## How this tap works
 
-<!-- TAP-BADGES:END -->
+`selfemo/tap` is a third-party Homebrew repository maintained by [SELFEMO](https://github.com/SELFEMO) for my own open-source projects. Each project publishes its installers on GitHub Releases. This repository holds the recipes Homebrew uses to select an asset, verify its SHA-256 checksum and install the software.
 
-Each project publishes its installers on GitHub Releases. This tap stores the Homebrew recipes and SHA-256 checksums. Select your platform in the catalog to jump to the install command.
+A **Cask** describes how to install a packaged application. A **Formula** defines installation steps that can include unpacking a prebuilt binary. The recipe determines which systems and processors Homebrew can install on. The same release may offer other builds for direct download.
 
 <a name="start"></a>
 
 ## Quick start
 
-Install [Homebrew](https://brew.sh/), follow its shell setup instructions and check `brew --version`. You can use the fully qualified commands below directly. To register this tap separately, run
+1. Install [Homebrew](https://brew.sh/) and complete the shell setup shown by the installer. Check that `brew --version` works.
+2. [Browse software](https://selfemo.github.io/homebrew-tap/?lang=en#software) and find the **Install with Homebrew** command for your operating system and CPU. For Windows or another build without a matching command, follow the product’s GitHub Release link.
+3. Review the corresponding [Cask](./Casks/) or [Formula](./Formula/) and run the full command. Homebrew adds the tap as needed.
+
+To register this tap separately, run
 
 ```sh
 brew tap selfemo/tap
 ```
 
-Homebrew 6 requires [explicit trust](https://docs.brew.sh/Tap-Trust) by default. Review the recipe via its type link before installing. A fully qualified install trusts only that item. To use short names, grant `brew trust --cask ITEM` or `brew trust --formula ITEM` first. `brew trust selfemo/tap` also covers all future recipes and commands in this tap.
+### Trust and package names
 
-<a name="catalog"></a>
+Homebrew 6 requires [explicit trust](https://docs.brew.sh/Tap-Trust) by default because recipes can execute Ruby code. Registering a tap alone does not grant trust. Installing by full name trusts only the selected item.
 
-## Software catalog
+Replace `TOKEN` with the recipe filename without `.rb`. Choose the command that matches the recipe type.
 
-Versions reflect the recipes in this tap. Each platform has its own entry.
+| Type | Install by full name | Grant individual trust before using a short name |
+| --- | --- | --- |
+| Cask | `brew install --cask selfemo/tap/TOKEN` | `brew trust --cask selfemo/tap/TOKEN` |
+| Formula | `brew install --formula selfemo/tap/TOKEN` | `brew trust --formula selfemo/tap/TOKEN` |
 
-<!-- SOFTWARE-LIST:START -->
-
-| Software | Tap version | Platform & CPU | Type |
-| --- | --- | --- | --- |
-| [ClipAnchor](https://github.com/SELFEMO/ClipAnchor) | 1.0.2 | [macOS · Apple Silicon](#install-cask-clipanchor) | [Cask](Casks/clipanchor.rb) |
-|  | 1.0.2 | [Linux · x86_64](#install-formula-clipanchor) | [Formula](Formula/clipanchor.rb) |
-| [Privacy Watermark Codec](https://github.com/SELFEMO/privacy_watermark_codec) | 1.0.3 | [macOS · Apple Silicon / Intel](#install-cask-privacy-watermark-codec) | [Cask](Casks/privacy-watermark-codec.rb) |
-
-<!-- SOFTWARE-LIST:END -->
-
-## macOS
-
-In **Apple menu → About This Mac**, look for **Chip** (Apple Silicon) or **Processor** (Intel). Choose a matching build. [Homebrew’s own system requirements](https://docs.brew.sh/Installation) also apply.
-
-<!-- MACOS-INSTALL:START -->
-
-<a name="install-cask-clipanchor"></a>
-
-### ClipAnchor
-
-**Apple Silicon** · [Project](https://github.com/SELFEMO/ClipAnchor) · [Homepage](https://selfemo.github.io/ClipAnchor/)
-
-Portable clipboard pinning tool
-
-```sh
-brew install --cask selfemo/tap/clipanchor
-```
-
-<a name="install-cask-privacy-watermark-codec"></a>
-
-### Privacy Watermark Codec
-
-**Apple Silicon / Intel** · [Project](https://github.com/SELFEMO/privacy_watermark_codec)
-
-Embed and extract encrypted watermarks in images and videos
-
-```sh
-brew install --cask selfemo/tap/privacy-watermark-codec
-```
-
-<!-- MACOS-INSTALL:END -->
-
-Open the app from Applications. macOS may block unsigned or unnotarized apps. Verify the source and follow [Apple’s guidance](https://support.apple.com/en-us/102445). [macOS guide](https://github.com/SELFEMO/homebrew-tap/wiki/macOS-Guide)
-
-## Linux
-
-Follow [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) to set up your shell. Check the CPU with `uname -m`. Desktop apps need a graphical session.
-
-<!-- LINUX-INSTALL:START -->
-
-<a name="install-formula-clipanchor"></a>
-
-### ClipAnchor
-
-**x86_64** · [Project](https://github.com/SELFEMO/ClipAnchor) · [Homepage](https://selfemo.github.io/ClipAnchor/)
-
-Portable clipboard pinning tool
-
-```sh
-brew install selfemo/tap/clipanchor
-```
-
-Install GTK 3, WebKitGTK 4.1 and Ayatana AppIndicator, then run `clipanchor` in a desktop terminal.
-
-<!-- LINUX-INSTALL:END -->
-
-See the [Linux guide](https://github.com/SELFEMO/homebrew-tap/wiki/Linux-Guide) for runtime libraries, launchers and data locations.
+Use `brew trust` to review your choices. Only use `brew trust selfemo/tap` if you accept every current and future recipe and external command in this tap.
 
 ## Command reference
 
-Replace `TYPE` with `--cask` or `--formula`, `ITEM` with the full name from the install command, and `TERM` with a search term.
+Replace `TYPE` with `--cask` or `--formula`, `ITEM` with the full name `selfemo/tap/TOKEN`, and `TERM` with a search term.
 
 | Task | Command |
 | --- | --- |
-| Register | `brew tap selfemo/tap` |
 | List taps | `brew tap` |
-| Refresh Homebrew and taps | `brew update` |
-| Search | `brew search TERM` |
+| Refresh Homebrew and tap definitions | `brew update` |
+| Search packages | `brew search TERM` |
 | List installed packages | `brew list` |
-| Show details | `brew info TYPE ITEM` |
-| Check updates | `brew outdated TYPE ITEM` |
-| Upgrade | `brew upgrade TYPE ITEM` |
+| Inspect a package | `brew info TYPE ITEM` |
+| Check for an update | `brew outdated TYPE ITEM` |
+| Upgrade one package | `brew upgrade TYPE ITEM` |
 | Reinstall | `brew reinstall TYPE ITEM` |
 | Uninstall | `brew uninstall TYPE ITEM` |
-| Remove tap | `brew untap selfemo/tap` |
+| Remove the tap once unused | `brew untap selfemo/tap` |
 
 > [!WARNING]
-> `brew upgrade` without a target can upgrade all eligible packages. `brew uninstall --cask --zap ITEM` can remove preferences, user data and shared files. Back up before cleaning up.
+> Running `brew upgrade` without a target can upgrade all eligible packages. Adding `--zap` to a Cask uninstall can delete preferences, user data and shared files. Back up first.
 
-## FAQ
+<a name="updates"></a>
 
-<details>
-<summary>Package missing or untrusted?</summary>
+## How updates work
 
-Run `brew update`, check the full name against the catalog and review `brew trust`. Registering a tap alone does not grant trust.
+1. **Application release.** Each project publishes its assets, checks their digests and pushes the corresponding recipes to this tap.
+2. **Homebrew update.** Once a recipe reaches `main`, run `brew update` to refresh local definitions, then `brew upgrade TYPE ITEM` to upgrade the installed package. An in-app update may leave Homebrew’s version record unchanged.
+3. **Website refresh.** [Deploy Pages](https://github.com/SELFEMO/homebrew-tap/actions/workflows/deploy-pages.yml) reads the recipes and looks up assets for their exact release tags. The website updates independently of Homebrew. Both READMEs are maintained by hand.
 
-</details>
+If a new release is missing, check the recipe version first. If a checksum fails, stop the installation and report the asset and recipe involved.
 
-<details>
-<summary>App won’t open or a library is missing?</summary>
+## Repository layout
 
-Check the architecture and macOS security message. On Linux, inspect `brew info --formula ITEM` for runtime requirements.
+| Path | Purpose |
+| --- | --- |
+| [Casks/](./Casks/) and [Formula/](./Formula/) | Installation recipes maintained by the application projects |
+| [scripts/catalog.mjs](./scripts/catalog.mjs) | Reads and groups recipe metadata without executing Ruby |
+| [scripts/build-pages.mjs](./scripts/build-pages.mjs) | Generates website data from recipes and release assets |
+| [docs/](./docs/) | Bilingual GitHub Pages website |
 
-</details>
+## Documentation and support
 
-<details>
-<summary>Newer release, different in-app version or checksum mismatch?</summary>
+[Getting started](https://github.com/SELFEMO/homebrew-tap/wiki/Getting-Started) · [Updates and migration](https://github.com/SELFEMO/homebrew-tap/wiki/Updates-and-Migration) · [Troubleshooting](https://github.com/SELFEMO/homebrew-tap/wiki/Troubleshooting) · [Publishing](https://github.com/SELFEMO/homebrew-tap/wiki/Publishing-and-Maintenance)
 
-The upstream workflow must publish a recipe before Homebrew sees a release. In-app updates may leave Homebrew’s record unchanged. If SHA-256 verification fails, stop and report the asset and recipe.
-
-</details>
-
-<details>
-<summary>Moving from selfemo/clipanchor?</summary>
-
-Confirm the new package is available for your platform, quit ClipAnchor and back up its data. Follow the [migration guide](https://github.com/SELFEMO/homebrew-tap/wiki/Updates-and-Migration) without `--zap`.
-
-</details>
-
-## Documentation
-
-[Wiki](https://github.com/SELFEMO/homebrew-tap/wiki/Home) · [Getting started](https://github.com/SELFEMO/homebrew-tap/wiki/Getting-Started) · [Updates and migration](https://github.com/SELFEMO/homebrew-tap/wiki/Updates-and-Migration) · [Troubleshooting](https://github.com/SELFEMO/homebrew-tap/wiki/Troubleshooting)
-
-## Publishing and maintenance
-
-[![Update README](https://github.com/SELFEMO/homebrew-tap/actions/workflows/update-readme.yml/badge.svg?branch=main)](https://github.com/SELFEMO/homebrew-tap/actions/workflows/update-readme.yml)
-
-Each app’s release workflow verifies asset digests and pushes recipes to `Casks/` or `Formula/`. The tap regenerates both catalogs on push. Include the version, description, homepage, URL, checksum and platform restrictions in each recipe. [Publishing guide](https://github.com/SELFEMO/homebrew-tap/wiki/Publishing-and-Maintenance)
-
-Regenerate both READMEs locally with Node.js 24 from the repository root.
-
-```sh
-node scripts/update-readme.mjs
-```
-
-<a name="support"></a>
-
-## Support
-
-Report installation, checksum and distribution problems in [Tap Issues](https://github.com/SELFEMO/homebrew-tap/issues). For app features or bugs, follow the project link in the catalog.
+Report recipe, installation or checksum problems in [Tap Issues](https://github.com/SELFEMO/homebrew-tap/issues). For application bugs and feature requests, follow the GitHub link on the [software website](https://selfemo.github.io/homebrew-tap/?lang=en#software) to the project’s own repository.
 
 ## License
 
-This tap is licensed under [MIT](./LICENSE). Each application retains its upstream license.
+This tap uses the [MIT License](./LICENSE). Each application retains its own license.

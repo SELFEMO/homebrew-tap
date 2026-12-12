@@ -51,18 +51,52 @@ function applyTheme() {
   button.setAttribute('aria-label', button.title);
 }
 
+const platformIcons = {
+  Windows: '<path d="M2 3.8 10.5 2.6V11H2zm10.2-1.4L22 1v10h-9.8zM2 12.6h8.5V21L2 19.8zm10.2 0H22V23l-9.8-1.5z"/>',
+  macOS: '<path d="M17 1c.2 2.8-2.2 5.3-4.8 5.3C12 3.8 14.1 1.4 17 1Zm3.9 7.6c-4.2 2.5-3.3 8 .8 9.4-1.2 2.7-3.1 5.4-5.1 5-1.6-.3-2.9-1.7-5.7-.5-2.6 1.1-3.5.4-5.2-1.9C.3 13.1 3.5 6.5 8.4 6.5c1.9 0 3.1 1.3 4.4 1 2.3-.6 5.2-2.7 8.1 1.1Z"/>',
+  Linux: '<path d="M12 1c-3 0-4 2.4-4 5.8C8 11 2 14 4 18l-2 3 6 2 2-1h4l2 1 6-2-2-3c2-4-4-7-4-11.2C16 3.4 15 1 12 1Zm-2 4a1 1.6 0 1 1 0 3.2A1 1.6 0 1 1 10 5Zm4 0a1 1.6 0 1 1 0 3.2A1 1.6 0 1 1 14 5Zm-2 3 3 1-3 2-3-2Zm-3 3 3 1.5 3-1.5c1 2 3 5 2 7l-2 2H9l-2-2c-1-2 1-5 2-7Z" fill-rule="evenodd"/>',
+};
+
 function releaseBlock(release) {
-  const rows = release.rows.map(row => `
-    <div class="asset">
-      <span>${row.os}</span><span>${row.cpu || '—'}</span>
-      <span>${row.formats.join(' · ')}</span>
-    </div>`).join('');
-  const windows = release.rows.some(row => row.os === 'Windows');
-  return `<div>
-    <a class="release" href="${escape(release.url)}">GitHub Release · ${escape(release.tag)} ${icon('arrow')}</a>
-    ${rows}
-    ${windows ? `<a class="windows" href="${escape(release.url)}">${t('Get Windows installers on GitHub', '前往此版本的 GitHub 发布页获取 Windows 安装包')} ${icon('arrow')}</a>` : ''}
-  </div>`;
+  const groups = [];
+  const locales = new Set();
+  for (const { os, cpu, formats } of release.rows) {
+    const types = formats.map(format => {
+      const msi = format.match(/^MSI \(([^)]+)\)$/);
+      if (!msi) return format;
+      locales.add(msi[1]);
+      return 'MSI';
+    });
+    const labels = [...new Set(types)].sort();
+    const key = os + ':' + [...formats].sort().join(',');
+    const row = groups.find(item => item.key === key);
+    if (row) row.cpus.push(cpu);
+    else groups.push({ key, os, cpus: [cpu], labels });
+  }
+  const order = Object.keys(platformIcons);
+  groups.sort((a, b) => order.indexOf(a.os) - order.indexOf(b.os));
+  const rows = groups.map(({ os, cpus, labels }) => `
+    <tr>
+      <th scope="row"><svg aria-hidden="true" viewBox="0 0 24 24">${platformIcons[os]}</svg>${escape(os)}</th>
+      <td>${cpus.map(cpu => escape(cpu || '—')).join(' / ')}</td>
+      <td>${labels.map(label => `<span>${escape(label)}</span>`).join('')}</td>
+    </tr>`).join('');
+  const languages = [...locales].map(locale => {
+    if (locale === 'en-US') return t('English', '英文');
+    if (locale === 'zh-CN') return t('Simplified Chinese', '简体中文');
+    return escape(locale);
+  });
+  return `<section class="release">
+    <h4>${icon('box')} ${t('Release downloads', '发行版下载')}
+      <small>${escape(release.tag.replace(/^release-v/, 'v'))}</small>
+    </h4>
+    ${rows ? `<table>
+      <thead><tr><th>${t('System', '操作系统')}</th><th>${t('Architecture', '处理器架构')}</th><th>${t('Format', '安装格式')}</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>` : ''}
+    ${languages.length ? `<p>Windows MSI · ${languages.join(t(' / ', '、'))}</p>` : ''}
+    <a class="download" href="${escape(release.url)}">${t('Download on GitHub Releases', '前往 GitHub Releases 下载')} ${icon('arrow')}</a>
+  </section>`;
 }
 
 function card(app) {
@@ -83,19 +117,24 @@ function card(app) {
     </div>`).join('');
   const docs = app.guide ? app.guide + t('README.md', 'README.zh-CN.md') : wiki('Getting-Started');
   return `<article>
-    <div class="product">
-      ${image}
-      <div><h3>${title}</h3><span class="version">${versions || t('Unknown version', '版本未知')}</span></div>
+    <div class="overview">
+      <div class="product">
+        ${image}
+        <div><h3>${title}</h3><span class="version">${versions || t('Unknown version', '版本未知')}</span></div>
+      </div>
+      ${app.platforms.length ? `<div class="platforms">
+        ${t('Available on', '支持系统')}
+        ${app.platforms.map(os => `<span>${escape(os)}</span>`).join('')}
+      </div>` : ''}
+      <p>${escape(app[lang] || '')}</p>
     </div>
-    ${app.platforms.length ? `<div class="platforms">
-      ${t('Available on', '支持系统')}
-      ${app.platforms.map(os => `<span>${escape(os)}</span>`).join('')}
-    </div>` : ''}
-    <p>${escape(app[lang] || '')}</p>
-    <h4>${icon('terminal')} ${t('Install with Homebrew', '通过 Homebrew 安装')}</h4>
-    ${installs || `<p>${t('Check the recipe for platform requirements.', '请查看配方中的平台要求。')}</p>`}
-    <h4>${icon('box')} ${t('Release downloads', '发行版下载')}</h4>
-    ${app.releases.map(releaseBlock).join('') || `<a class="release" href="${escape(app.source)}">${t('View source', '查看来源')}</a>`}
+    <div class="brew">
+      <h4>${icon('terminal')} ${t('Install with Homebrew', '通过 Homebrew 安装')}</h4>
+      ${installs || `<p>${t('Check the recipe for platform requirements.', '请查看配方中的平台要求。')}</p>`}
+    </div>
+    <div class="downloads">
+      ${app.releases.map(releaseBlock).join('') || `<a class="release" href="${escape(app.source)}">${t('View source', '查看来源')}</a>`}
+    </div>
     <div class="links">
       ${site ? `<a href="${escape(site.href)}">${t('Website', '产品官网')} ${icon('arrow')}</a>` : ''}
       <a href="${escape(app.source)}">GitHub ${icon('arrow')}</a>
@@ -110,7 +149,7 @@ function renderCards() {
     const readme = t('README.md', 'README.zh-CN.md');
     $('#cards').innerHTML = `<p class="catalog-error">
       ${t('The software catalog could not load.', '软件目录加载失败。')}
-      <a href="${tap}/blob/main/${readme}#catalog">${t('View installation commands on GitHub', '在 GitHub 查看软件与安装命令')} ${icon('arrow')}</a>
+      <a href="${tap}/blob/main/${readme}#start">${t('Read the installation guide on GitHub', '在 GitHub 查看安装指南')} ${icon('arrow')}</a>
     </p>`;
     return;
   }
