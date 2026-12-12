@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.rb text
+*.mjs text
+*.js text
+*.md text
+*.yml text
+*.yaml text
+*.html text
+*.css text
+*.json text
+*.svg text
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.ico binary

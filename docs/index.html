@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore SELFEMO software, Homebrew commands and platform downloads.">
+  <title>SELFEMO Software</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="catalog.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 36 36">
+      <path fill="#1563e5" d="M10 2H36L29 11H12L9 15H0Z"/>
+      <path fill="#419aff" d="M0 15H27L36 21H9Z"/>
+      <path fill="#1563e5" d="M36 21L26 34H0L7 25H24L27 21Z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5a2 2 0 0 1 2-2h11v1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="system" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3m-4 0h8"/></symbol>
+    <symbol id="light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+    <symbol id="dark" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5v10l-10 5-10-5zm0 0 10 5 10-5m-10 5v10M7 4.5l10 5"/></symbol>
+  </svg>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>SELFEMO</a>
+      <div class="menus">
+        <a href="#software" data-zh="软件">Software</a>
+        <a data-wiki="Home" data-zh="文档">Documentation</a>
+        <a href="https://github.com/SELFEMO/homebrew-tap">GitHub <svg><use href="#arrow"/></svg></a>
+      </div>
+      <div class="prefs">
+        <button id="language"><svg><use href="#globe"/></svg><span data-zh="English">简体中文</span></button>
+        <button id="theme"></button>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <svg id="art" viewBox="0 0 900 460" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ribbon">
+            <stop stop-color="#4281ff" stop-opacity="0"/>
+            <stop offset=".3" stop-color="#378fff"/>
+            <stop offset=".62" stop-color="#79efff"/>
+            <stop offset="1" stop-color="#a38aff"/>
+          </linearGradient>
+        </defs>
+        <g id="waves" fill="none" stroke="url(#ribbon)"></g>
+      </svg>
+      <div class="wrap">
+        <h1><span data-zh="开源软件，">Open-source software</span><br><em data-zh="融入日常工作。">for everyday work.</em></h1>
+        <p data-zh="探索 SELFEMO 的桌面应用，用 Homebrew 安装，或下载适合你系统的安装包。">Discover SELFEMO desktop apps. Install with Homebrew or download a build for your platform.</p>
+        <div class="actions">
+          <a class="primary" href="#software"><span data-zh="浏览软件">Explore software</span><svg><use href="#down"/></svg></a>
+          <a data-wiki="Getting-Started"><svg><use href="#book"/></svg><span data-zh="Homebrew 指南">Homebrew guide</span></a>
+        </div>
+      </div>
+    </section>
+    <section class="wrap" id="software">
+      <div class="toolbar">
+        <h2 data-zh="软件目录">Software</h2>
+        <div id="filters" role="group">
+          <button data-filter="All" data-zh="全部" aria-pressed="true">All</button>
+          <button data-filter="macOS" aria-pressed="false">macOS</button>
+          <button data-filter="Windows" aria-pressed="false">Windows</button>
+          <button data-filter="Linux" aria-pressed="false">Linux</button>
+          <button data-filter="Homebrew" aria-pressed="false">Homebrew</button>
+        </div>
+      </div>
+      <div id="cards" aria-live="polite"></div>
+      <noscript>Enable JavaScript or <a href="https://github.com/SELFEMO/homebrew-tap#catalog">open the GitHub catalog</a>.</noscript>
+    </section>
+    <aside class="wrap">
+      <a data-wiki="Getting-Started" data-zh="快速入门">Getting started</a>
+      <a data-wiki="Home" data-zh="使用文档">Documentation</a>
+      <a data-wiki="Troubleshooting" data-zh="故障排查">Troubleshooting</a>
+      <a href="https://github.com/SELFEMO/homebrew-tap/issues" data-zh="问题反馈">Support</a>
+    </aside>
+  </main>
+  <footer><div class="wrap">
+    <strong>© 2026 SELFEMO</strong>
+    <a href="https://github.com/SELFEMO/homebrew-tap">GitHub</a>
+    <a href="https://github.com/SELFEMO/homebrew-tap/blob/main/LICENSE" data-zh="MIT 许可证">MIT License</a>
+  </div></footer>
+</body>
+</html>

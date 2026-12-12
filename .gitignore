@@ -1,0 +1,17 @@
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+node_modules/
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+/homebrew-tap.wiki/
+/docs/catalog.js
+/docs/*.tmp

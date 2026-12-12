@@ -5,6 +5,7 @@
 <p align="center"><strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a></p>
 
 <p align="center">
+  <a href="https://selfemo.github.io/homebrew-tap/?lang=en">Website</a> ·
   <a href="#start">Quick start</a> ·
   <a href="#catalog">Software catalog</a> ·
   <a href="https://github.com/SELFEMO/homebrew-tap/wiki/Home">Documentation</a> ·

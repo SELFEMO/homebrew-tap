@@ -7,6 +7,7 @@ on:
       - 'Casks/**/*.rb'
       - 'Formula/**/*.rb'
       - 'scripts/update-readme.mjs'
+      - 'scripts/catalog.mjs'
   workflow_dispatch:
 
 permissions:
