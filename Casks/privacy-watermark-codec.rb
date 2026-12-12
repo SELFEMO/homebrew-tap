@@ -1,9 +1,9 @@
 cask "privacy-watermark-codec" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.0.1"
-  sha256 arm:   "422c4bc78772699705b5978cbae3e2cce6a78634744c8cbaf467635092e1d551",
-         intel: "c472bed04defad5f6f5df1554fe28812f7d055eb9e2ab9e1429fba1272a9179e"
+  version "1.0.2"
+  sha256 arm:   "9a997f03b0de37129177f2f3e6605c9bdbcf3cf61db69f6f154498ee473fffbc",
+         intel: "37b463bbe99defba98bc9a96adc20805c63a0698e934046fba11fa55d14fb377"
 
   url "https://github.com/SELFEMO/privacy_watermark_codec/releases/download/release-v#{version}/privacy-watermark-codec-macos-#{arch}.dmg"
   name "Privacy Watermark Codec"
