@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://selfemo.github.io/homebrew-tap/?lang=en"><img src="./docs/assets/selfemo-brew-tap.svg" width="160" height="160" alt="SELFEMO Software"></a>
+</p>
+
 <h1 align="center">SELFEMO Homebrew Tap</h1>
 
 <p align="center">Install and update SELFEMO’s open-source software on macOS and Linux.</p>

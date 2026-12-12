@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://selfemo.github.io/homebrew-tap/?lang=zh"><img src="./docs/assets/selfemo-brew-tap.svg" width="160" height="160" alt="SELFEMO 软件展厅"></a>
+</p>
+
 <h1 align="center">SELFEMO Homebrew Tap</h1>
 
 <p align="center">通过 Homebrew 在 macOS 和 Linux 上安装和更新 SELFEMO 的开源软件。</p>
