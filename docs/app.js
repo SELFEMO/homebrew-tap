@@ -16,6 +16,11 @@ let lang = [params.searchParams.get('lang'), preferences?.getItem('selfemo-lang'
 let theme = preferences?.getItem('selfemo-theme');
 if (!themes.includes(theme)) theme = 'system';
 let filter = 'All';
+const picker = $('#architecture');
+const archMenu = $('#arch-options');
+const archOptions = [...archMenu.children];
+let selectedArch = archOptions[0];
+let activeArch;
 const t = (en, zh) => lang === 'zh' ? zh : en;
 const wiki = page => tap + '/wiki/' + page + t('', '-zh-CN');
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -134,13 +139,15 @@ function renderCards() {
     </p>`;
     return;
   }
-  const picker = $('#architecture');
   const brewOnly = $('#brew-only').checked;
   $('#offline-note').hidden = brewOnly || !window.catalog.some(app => app.releases.some(release => !release.rows.length));
-  picker.options[1].textContent = filter === 'macOS' ? 'Apple Silicon' : 'ARM64';
-  picker.options[2].textContent = filter === 'macOS' ? 'Intel' : filter === 'Windows' ? 'x64' : 'x86_64 (x64)';
+  archOptions[1].textContent = filter === 'macOS' ? 'Apple Silicon' : 'ARM64';
+  archOptions[2].textContent = filter === 'macOS' ? 'Intel' : filter === 'Windows' ? 'x64' : 'x86_64 (x64)';
+  picker.firstElementChild.textContent = selectedArch.textContent;
+  for (const option of archOptions) option.setAttribute('aria-selected', option === selectedArch);
+  const arch = selectedArch.dataset.arch;
   const matchesSystem = os => filter === 'All' || os === filter;
-  const matchesCPU = item => picker.value === 'all' || item.arch === picker.value;
+  const matchesCPU = item => arch === 'all' || item.arch === arch;
   const cards = [];
   for (const app of window.catalog) {
     const installs = app.installs.filter(item => matchesSystem(item.os))
@@ -176,7 +183,7 @@ function render() {
   for (const link of document.querySelectorAll('[data-wiki]')) link.href = wiki(link.dataset.wiki);
   $('meta[name="description"]').content = $('.hero p').textContent;
   $('#systems').setAttribute('aria-label', t('Operating system', '操作系统'));
-  $('#architecture').setAttribute('aria-label', t('Processor architecture', '处理器架构'));
+  picker.setAttribute('aria-label', t('Processor architecture', '处理器架构'));
   applyTheme();
   renderCards();
 }
@@ -195,7 +202,68 @@ $('#theme').onclick = () => {
   remember('theme', theme);
   applyTheme();
 };
-$('#architecture').onchange = renderCards;
+function highlightArch(option) {
+  activeArch?.classList.remove('active');
+  activeArch = option;
+  archMenu.hidden = !option;
+  picker.setAttribute('aria-expanded', Boolean(option));
+  if (option) {
+    option.classList.add('active');
+    picker.setAttribute('aria-activedescendant', option.id);
+    archMenu.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  } else {
+    picker.removeAttribute('aria-activedescendant');
+  }
+}
+
+function chooseArch(option) {
+  selectedArch = option;
+  highlightArch(null);
+  picker.focus({ preventScroll: true });
+  renderCards();
+}
+
+picker.onclick = () => {
+  picker.focus({ preventScroll: true });
+  highlightArch(activeArch ? null : selectedArch);
+};
+archMenu.onclick = event => {
+  const option = event.target.closest('[role="option"]');
+  if (option) chooseArch(option);
+};
+document.addEventListener('pointerdown', event => {
+  if (activeArch && !picker.parentElement.contains(event.target)) highlightArch(null);
+});
+picker.onkeydown = event => {
+  const { key } = event;
+  if (key === 'Tab') {
+    if (activeArch) chooseArch(activeArch);
+    return;
+  }
+  if (key === 'Escape') {
+    highlightArch(null);
+    return;
+  }
+  if (activeArch && (key === 'Enter' || key === ' ')) {
+    event.preventDefault();
+    chooseArch(activeArch);
+    return;
+  }
+  const current = archOptions.indexOf(activeArch || selectedArch);
+  let next;
+  if (key === 'ArrowDown') next = archOptions[current + 1] || archOptions[current];
+  else if (key === 'ArrowUp') next = archOptions[current - 1] || archOptions[current];
+  else if (key === 'Home') next = archOptions[0];
+  else if (key === 'End') next = archOptions.at(-1);
+  else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const ordered = archOptions.slice(current + 1).concat(archOptions.slice(0, current + 1));
+    next = ordered.find(option => option.textContent.toLowerCase().startsWith(key.toLowerCase()));
+  }
+  if (next) {
+    event.preventDefault();
+    highlightArch(next);
+  }
+};
 $('#brew-only').onchange = renderCards;
 $('#systems').onclick = event => {
   const selected = event.target.closest('button');
@@ -206,7 +274,7 @@ $('#systems').onclick = event => {
 };
 $('#cards').onclick = async event => {
   if (event.target.id === 'reset') {
-    $('#architecture').value = 'all';
+    selectedArch = archOptions[0];
     $('#brew-only').checked = false;
     const all = $('#systems button');
     all.click();

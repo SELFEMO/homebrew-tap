@@ -70,12 +70,20 @@
             <button data-filter="Linux" aria-pressed="false">Linux</button>
             <button data-filter="Windows" aria-pressed="false">Windows</button>
           </div>
-          <select id="architecture">
-            <option value="all" data-zh="全部架构">All architectures</option>
-            <option value="arm64">ARM64</option>
-            <option value="x86_64">x86_64 (x64)</option>
-          </select>
-          <label><input id="brew-only" type="checkbox"> <span data-zh="仅 Homebrew">Homebrew only</span></label>
+          <div class="install-filters">
+            <div class="arch-picker">
+              <button id="architecture" type="button" role="combobox" aria-expanded="false" aria-controls="arch-options" aria-haspopup="listbox">
+                <span>All architectures</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <ul id="arch-options" role="listbox" aria-labelledby="architecture" hidden>
+                <li id="arch-all" role="option" data-arch="all" data-zh="全部架构">All architectures</li>
+                <li id="arch-arm" role="option" data-arch="arm64">ARM64</li>
+                <li id="arch-intel" role="option" data-arch="x86_64">x86_64 (x64)</li>
+              </ul>
+            </div>
+            <label><input id="brew-only" type="checkbox"> <span data-zh="仅 Homebrew">Homebrew only</span></label>
+          </div>
         </div>
       </div>
       <p id="offline-note" hidden data-zh="离线预览只筛选 Homebrew 配方，未加载发行版下载清单。">Offline preview includes Homebrew recipes only. Release downloads are not loaded.</p>
