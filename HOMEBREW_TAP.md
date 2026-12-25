@@ -52,11 +52,15 @@ codesign --verify --deep --strict --verbose=2 "/path/to/App.app"
 ## 5. 上游同步配方
 
 - 监听 `release.published`，跳过草稿和预发布，核对正式标签与源码版本。支持在默认分支通过 `workflow_dispatch` 输入 `release_tag` 补同步，使用当前同步逻辑和目标标签的源码版本。补传资产不会重放发布事件。
-- 应用仓库维护 `Casks/<token>.rb` 或 `Formula/<token>.rb`。同一软件沿用同一小写 token。明确名称、简介、主页、版本、含真实标签的下载 URL、系统及架构限制。每个安装包独立校验，组合配方所需资产齐备才更新。缺包保留原配方，不回退版本。升级和普通卸载保留用户数据。
+- 应用仓库维护 `Casks/<token>.rb` 或 `Formula/<token>.rb`。同一软件沿用同一小写 token。明确名称、简介、主页、版本、含真实标签的下载 URL、系统及架构限制。每个安装包独立校验，共用版本的配方需等全部必要资产齐备再更新。按架构独立发布的 Formula 在缺包时保留该架构原有的版本、URL 和摘要，不回退版本。升级和普通卸载保留用户数据。
 - 当前仓库令牌只读。跨仓库用仅对目标 Tap 有 Contents 读写权限的 `HOMEBREW_TAP_TOKEN`，不暴露凭据。仅暂存本应用配方，无变化不提交，冲突时基于最新 `main` 重算，禁止强推。
 
 ## 6. 交付验收
 
-核对上游任务、Tap 配方和[软件展厅](https://selfemo.github.io/homebrew-tap/?lang=zh#software)。展厅静态解析 Ruby，按配方标签查询同版资产。区分 Homebrew 可安装平台与 Release 可下载平台。仅补传资产时可手动运行 Tap 的 Deploy Pages。README 和 Wiki 人工维护。
+核对上游任务、Tap 配方和[软件展厅](https://selfemo.github.io/homebrew-tap/?lang=zh#software)。展厅静态读取配方，不执行 Ruby。单系统使用 `depends_on :macos` 或 `depends_on :linux`，跨系统使用 `on_macos` 和 `on_linux` 分别声明 URL。单架构配方声明 `depends_on arch:` 和摘要，多架构 Cask 用 `arch` 与[分平台摘要](https://docs.brew.sh/Cask-Cookbook#handling-different-system-configurations)明确支持范围。Cask 在所有系统上都用 `--cask`，Formula 用 `--formula`。
+
+- **双架构 Formula**　以 [ClipAnchor](./Formula/clipanchor.rb) 为例，顶层声明 `depends_on :linux`，在 `on_arm` 和 `on_intel` 中分别声明 `url`、`version` 和 `sha256`。ARM64 和 x86_64 共用安装命令，按各自的正式标签核对资产。
+- **展厅**　Deploy Pages 按配方中的正式标签核对每个目标的 URL、系统、架构和 SHA-256。查询失败、缺少必要安装包或校验不符时停止部署。下载区仅列同版已上传且能识别系统和架构的安装包。配方缺少目标版本时先补同步上游配方。仅补传额外资产且配方未变时，可手动运行 Deploy Pages。
+- **双语目录**　README 和 Wiki 由维护者编辑。软件、配方路径、系统、架构或命令变化时，同步更新两份 README 中 `<!-- catalog:start -->` 至 `<!-- catalog:end -->` 的表格。每个系统与配方组合占一行，省略版本号。Tap 根目录下用 Node.js 24 执行 `node scripts/build-pages.mjs --offline`，可核对两份表格并生成离线预览。Check README catalogs 独立报告差异，不写回文件或阻塞 Pages 部署。
 
 只执行获批的精准验证，区分离线检查、真实签名、安装和线上发布结果。未验证项如实标注。

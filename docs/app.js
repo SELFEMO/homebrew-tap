@@ -57,84 +57,65 @@ const platformIcons = {
   Linux: '<path d="M12 1c-3 0-4 2.4-4 5.8C8 11 2 14 4 18l-2 3 6 2 2-1h4l2 1 6-2-2-3c2-4-4-7-4-11.2C16 3.4 15 1 12 1Zm-2 4a1 1.6 0 1 1 0 3.2A1 1.6 0 1 1 10 5Zm4 0a1 1.6 0 1 1 0 3.2A1 1.6 0 1 1 14 5Zm-2 3 3 1-3 2-3-2Zm-3 3 3 1.5 3-1.5c1 2 3 5 2 7l-2 2H9l-2-2c-1-2 1-5 2-7Z" fill-rule="evenodd"/>',
 };
 
-function releaseBlock(release) {
-  const groups = [];
-  const locales = new Set();
-  for (const { os, cpu, formats } of release.rows) {
-    const types = formats.map(format => {
-      const msi = format.match(/^MSI \(([^)]+)\)$/);
-      if (!msi) return format;
-      locales.add(msi[1]);
-      return 'MSI';
-    });
-    const labels = [...new Set(types)].sort();
-    const key = os + ':' + [...formats].sort().join(',');
-    const row = groups.find(item => item.key === key);
-    if (row) row.cpus.push(cpu);
-    else groups.push({ key, os, cpus: [cpu], labels });
-  }
-  const order = Object.keys(platformIcons);
-  groups.sort((a, b) => order.indexOf(a.os) - order.indexOf(b.os));
-  const rows = groups.map(({ os, cpus, labels }) => `
+function releaseBlock(release, title) {
+  const order = ['macOS', 'Linux', 'Windows'];
+  const rows = release.rows.sort((a, b) => order.indexOf(a.os) - order.indexOf(b.os)).map(({ os, cpu, files }) => `
     <tr>
       <th scope="row"><svg aria-hidden="true" viewBox="0 0 24 24">${platformIcons[os]}</svg>${escape(os)}</th>
-      <td>${cpus.map(cpu => escape(cpu || '—')).join(' / ')}</td>
-      <td>${labels.map(label => `<span>${escape(label)}</span>`).join('')}</td>
+      <td>${escape(cpu)}</td>
+      <td>${files.map(({ format, url }) => `<a href="${escape(url)}" aria-label="${title} · ${os} · ${cpu} · ${escape(format)}">${escape(format)} ${icon('down')}</a>`).join('')}</td>
     </tr>`).join('');
-  const languages = [...locales].map(locale => {
-    if (locale === 'en-US') return t('English', '英文');
-    if (locale === 'zh-CN') return t('Simplified Chinese', '简体中文');
-    return escape(locale);
-  });
   return `<section class="release">
     <h4>${icon('box')} ${t('Release downloads', '发行版下载')}
-      <small>${escape(release.tag.replace(/^release-v/, 'v'))}</small>
+      <a href="${escape(release.url)}">${escape(release.tag.replace(/^release-v/, 'v'))} ${icon('arrow')}</a>
     </h4>
     ${rows ? `<table>
-      <thead><tr><th>${t('System', '操作系统')}</th><th>${t('Architecture', '处理器架构')}</th><th>${t('Format', '安装格式')}</th></tr></thead>
+      <thead><tr><th>${t('System', '系统')}</th><th>${t('Architecture', '架构')}</th><th>${t('Download', '安装包')}</th></tr></thead>
       <tbody>${rows}</tbody>
-    </table>` : ''}
-    ${languages.length ? `<p>Windows MSI · ${languages.join(t(' / ', '、'))}</p>` : ''}
-    <a class="download" href="${escape(release.url)}">${t('Download on GitHub Releases', '前往 GitHub Releases 下载')} ${icon('arrow')}</a>
+    </table>` : `<a class="download" href="${escape(release.url)}">${t('View release on GitHub', '在 GitHub 查看发布版')} ${icon('arrow')}</a>`}
   </section>`;
 }
 
-function card(app) {
+function card(app, installs, releases) {
   const title = escape(app.title);
   const site = app.website && new URL(app.website);
   if (site?.hostname === 'selfemo.github.io') site.searchParams.set('lang', lang);
   const image = app.icon ? `<img width="72" height="72" alt="" src="./assets/${app.icon}">`
     : `<span class="initial" aria-hidden="true">${escape(app.title[0])}</span>`;
-  const versions = app.versions.map(v => 'v' + escape(v)).join(' / ');
-  const installs = app.installs.map(item => `
-    <div class="meta">
-      <strong>${item.os} · ${item.cpu}</strong>
-      <span>${item.type}${app.versions.length > 1 && item.version ? ' · v' + escape(item.version) : ''}</span>
+  const versions = new Set(installs.map(item => item.version));
+  for (const release of releases) {
+    if (!installs.some(item => item.tag === release.tag)) versions.add(release.tag.replace(/^release-v/, ''));
+  }
+  const commands = [...new Set(installs.map(item => item.install))].map(command => {
+    const entries = installs.filter(item => item.install === command);
+    const { type } = entries[0];
+    const platforms = entries.map(({ os, cpus, version }) => {
+      const label = os + ' · ' + cpus.map(c => c.cpu).join(' / ');
+      return versions.size > 1 ? label + ' · v' + escape(version) : label;
+    });
+    return `<div class="meta">
+      <strong>${platforms.join('<br>')}</strong>
+      <span>${type}</span>
     </div>
     <div class="command">
-      <code tabindex="0">${escape(item.install)}</code>
-      <button aria-label="${t('Copy command for', '复制安装命令')} ${title} ${item.os}" title="${t('Copy command', '复制命令')}">${icon('copy')}</button>
-    </div>`).join('');
+      <code>${escape(command)}</code>
+      <button aria-label="${t('Copy command for', '复制安装命令')} ${title} ${type}" title="${t('Copy command', '复制命令')}">${icon('copy')}</button>
+    </div>`;
+  }).join('');
   const docs = app.guide ? app.guide + t('README.md', 'README.zh-CN.md') : wiki('Getting-Started');
   return `<article>
     <div class="overview">
       <div class="product">
         ${image}
-        <div><h3>${title}</h3><span class="version">${versions || t('Unknown version', '版本未知')}</span></div>
+        <div><h3>${title}</h3><span class="version">${[...versions].map(v => 'v' + escape(v)).join(' / ')}</span></div>
       </div>
-      ${app.platforms.length ? `<div class="platforms">
-        ${t('Available on', '支持系统')}
-        ${app.platforms.map(os => `<span>${escape(os)}</span>`).join('')}
-      </div>` : ''}
-      <p>${escape(app[lang] || '')}</p>
+      <p>${escape(app[lang])}</p>
     </div>
-    <div class="brew">
+    ${commands ? `<div class="brew">
       <h4>${icon('terminal')} ${t('Install with Homebrew', '通过 Homebrew 安装')}</h4>
-      ${installs || `<p>${t('Check the recipe for platform requirements.', '请查看配方中的平台要求。')}</p>`}
-    </div>
-    <div class="downloads">
-      ${app.releases.map(releaseBlock).join('') || `<a class="release" href="${escape(app.source)}">${t('View source', '查看来源')}</a>`}
-    </div>
+      ${commands}
+    </div>` : ''}
+    ${releases.length ? `<div class="downloads">${releases.map(release => releaseBlock(release, title)).join('')}</div>` : ''}
     <div class="links">
       ${site ? `<a href="${escape(site.href)}">${t('Website', '产品官网')} ${icon('arrow')}</a>` : ''}
       <a href="${escape(app.source)}">GitHub ${icon('arrow')}</a>
@@ -153,13 +134,36 @@ function renderCards() {
     </p>`;
     return;
   }
-  const apps = window.catalog.filter(app => {
-    if (filter === 'All') return true;
-    if (filter === 'Homebrew') return app.installs.length > 0;
-    return app.platforms.includes(filter);
-  });
-  $('#cards').innerHTML = apps.map(card).join('') ||
-    `<p>${t('No confirmed packages for this selection.', '当前筛选条件下暂无已确认的安装包。')}</p>`;
+  const picker = $('#architecture');
+  const brewOnly = $('#brew-only').checked;
+  $('#offline-note').hidden = brewOnly || !window.catalog.some(app => app.releases.some(release => !release.rows.length));
+  picker.options[1].textContent = filter === 'macOS' ? 'Apple Silicon' : 'ARM64';
+  picker.options[2].textContent = filter === 'macOS' ? 'Intel' : filter === 'Windows' ? 'x64' : 'x86_64 (x64)';
+  const matchesSystem = os => filter === 'All' || os === filter;
+  const matchesCPU = item => picker.value === 'all' || item.arch === picker.value;
+  const cards = [];
+  for (const app of window.catalog) {
+    const installs = app.installs.filter(item => matchesSystem(item.os))
+      .map(item => ({ ...item, cpus: item.cpus.filter(matchesCPU) }))
+      .filter(item => item.cpus.length);
+    const releases = [];
+    if (!brewOnly) {
+      for (const release of app.releases) {
+        const rows = release.rows.filter(row => matchesSystem(row.os) && matchesCPU(row));
+        if (rows.length || (!release.rows.length && installs.some(item => item.tag === release.tag))) {
+          releases.push({ ...release, rows });
+        }
+      }
+    }
+    if (installs.length || releases.length) cards.push(card(app, installs, releases));
+  }
+  $('#count').textContent = cards.length;
+  $('#cards').innerHTML = cards.join('') || `<div class="empty">
+    <p>${brewOnly
+      ? t('No Homebrew recipe matches this system and architecture.', '当前系统和架构没有对应的 Homebrew 配方。')
+      : t('No packages match these filters.', '没有符合当前筛选条件的安装包。')}</p>
+    <button id="reset">${t('Clear filters', '清除筛选')}</button>
+  </div>`;
 }
 
 const localized = document.querySelectorAll('[data-zh]');
@@ -167,11 +171,12 @@ for (const node of localized) node.dataset.en = node.textContent;
 
 function render() {
   document.documentElement.lang = t('en', 'zh-CN');
-  document.title = t('SELFEMO Software', 'SELFEMO 软件展厅');
+  document.title = t('SELFEMO Software · Homebrew Tap', 'SELFEMO 软件展厅 · Homebrew Tap');
   for (const node of localized) node.textContent = node.dataset[lang];
   for (const link of document.querySelectorAll('[data-wiki]')) link.href = wiki(link.dataset.wiki);
   $('meta[name="description"]').content = $('.hero p').textContent;
-  $('#filters').setAttribute('aria-label', t('Filter software', '筛选软件'));
+  $('#systems').setAttribute('aria-label', t('Operating system', '操作系统'));
+  $('#architecture').setAttribute('aria-label', t('Processor architecture', '处理器架构'));
   applyTheme();
   renderCards();
 }
@@ -190,14 +195,24 @@ $('#theme').onclick = () => {
   remember('theme', theme);
   applyTheme();
 };
-$('#filters').onclick = event => {
+$('#architecture').onchange = renderCards;
+$('#brew-only').onchange = renderCards;
+$('#systems').onclick = event => {
   const selected = event.target.closest('button');
   if (!selected) return;
   filter = selected.dataset.filter;
-  for (const button of $('#filters').children) button.setAttribute('aria-pressed', button === selected);
+  for (const button of $('#systems').children) button.setAttribute('aria-pressed', button === selected);
   renderCards();
 };
 $('#cards').onclick = async event => {
+  if (event.target.id === 'reset') {
+    $('#architecture').value = 'all';
+    $('#brew-only').checked = false;
+    const all = $('#systems button');
+    all.click();
+    all.focus();
+    return;
+  }
   const button = event.target.closest('.command button');
   if (!button) return;
   const code = button.previousElementSibling;

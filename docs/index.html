@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore SELFEMO software, Homebrew commands and platform downloads.">
-  <title>SELFEMO Software</title>
+  <title>SELFEMO Software · Homebrew Tap</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="assets/selfemo-brew-tap.svg">
   <link rel="stylesheet" href="styles.css">
   <script src="catalog.js" defer></script>
   <script src="app.js" defer></script>
 </head>
-<body>
+<body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
@@ -26,7 +26,7 @@
   </svg>
   <header>
     <nav class="wrap">
-      <a class="brand" href="./"><img src="assets/selfemo-brew-tap.svg" width="64" height="64" alt="">SELFEMO Homebrew Tap</a>
+      <a class="brand" href="#top"><img src="assets/selfemo-brew-tap.svg" width="64" height="64" alt=""><span>SELFEMO <span>Homebrew Tap</span></span></a>
       <div class="menus">
         <a href="#software" data-zh="软件">Software</a>
         <a data-wiki="Home" data-zh="文档">Documentation</a>
@@ -52,8 +52,8 @@
         <g id="waves" fill="none" stroke="url(#ribbon)"></g>
       </svg>
       <div class="wrap">
-        <h1><span data-zh="开源软件，">Open-source software</span><br><em data-zh="融入日常工作。">for everyday work.</em></h1>
-        <p data-zh="探索 SELFEMO 的桌面应用，用 Homebrew 安装，或下载适合你系统的安装包。">Discover SELFEMO desktop apps. Install with Homebrew or download a build for your platform.</p>
+        <h1><span data-zh="SELFEMO">Open-source tools</span><br><em data-zh="开源软件展厅">for your desktop.</em></h1>
+        <p data-zh="按系统和处理器架构查找 Homebrew 安装命令，或从同一版本中选择安装包。">Choose your system and processor to find Homebrew commands and downloads for the same release.</p>
         <div class="actions">
           <a class="primary" href="#software"><span data-zh="浏览软件">Explore software</span><svg><use href="#down"/></svg></a>
           <a data-wiki="Getting-Started"><svg><use href="#book"/></svg><span data-zh="Homebrew 指南">Homebrew guide</span></a>
@@ -62,15 +62,23 @@
     </section>
     <section class="wrap" id="software">
       <div class="toolbar">
-        <h2 data-zh="软件目录">Software</h2>
-        <div id="filters" role="group">
-          <button data-filter="All" data-zh="全部" aria-pressed="true">All</button>
-          <button data-filter="macOS" aria-pressed="false">macOS</button>
-          <button data-filter="Windows" aria-pressed="false">Windows</button>
-          <button data-filter="Linux" aria-pressed="false">Linux</button>
-          <button data-filter="Homebrew" aria-pressed="false">Homebrew</button>
+        <h2><span data-zh="软件目录">Software</span> <span id="count"></span></h2>
+        <div id="filters">
+          <div id="systems" role="group">
+            <button data-filter="All" data-zh="全部系统" aria-pressed="true">All systems</button>
+            <button data-filter="macOS" aria-pressed="false">macOS</button>
+            <button data-filter="Linux" aria-pressed="false">Linux</button>
+            <button data-filter="Windows" aria-pressed="false">Windows</button>
+          </div>
+          <select id="architecture">
+            <option value="all" data-zh="全部架构">All architectures</option>
+            <option value="arm64">ARM64</option>
+            <option value="x86_64">x86_64 (x64)</option>
+          </select>
+          <label><input id="brew-only" type="checkbox"> <span data-zh="仅 Homebrew">Homebrew only</span></label>
         </div>
       </div>
+      <p id="offline-note" hidden data-zh="离线预览只筛选 Homebrew 配方，未加载发行版下载清单。">Offline preview includes Homebrew recipes only. Release downloads are not loaded.</p>
       <div id="cards" aria-live="polite"></div>
       <noscript>Enable JavaScript or read the installation guide on GitHub
         (<a href="https://github.com/SELFEMO/homebrew-tap/blob/main/README.md#start">English</a> ·
