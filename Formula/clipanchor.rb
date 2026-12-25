@@ -1,18 +1,36 @@
 class Clipanchor < Formula
   desc "Portable clipboard pinning tool"
   homepage "https://selfemo.github.io/ClipAnchor/"
-  url "https://github.com/SELFEMO/ClipAnchor/releases/download/release-v1.0.2/ClipAnchor_Linux_x64.deb"
-  version "1.0.2"
-  sha256 "270643d919f32df2aa810b0aa14f5ba4d001a38449f92593183575011c89acba"
 
-  depends_on arch: :x86_64
+  on_intel do
+    url "https://github.com/SELFEMO/ClipAnchor/releases/download/release-v2.0.1/ClipAnchor_Linux_x64.deb"
+    version "2.0.1"
+    sha256 "7ae3edfbd514cda4c758951ed8683ccc72bdf1406302c6c4e49e55533187e2bb"
+  end
+
+  on_arm do
+    url "https://github.com/SELFEMO/ClipAnchor/releases/download/release-v2.0.1/ClipAnchor_Linux_arm64.deb"
+    version "2.0.1"
+    sha256 "082a922ceda3ba7d48920ad3d3c7c8f33b96a82a900aaac01a885c21bde8a91b"
+  end
+
   depends_on :linux
 
   def install
-    system "ar", "x", cached_download
+    system "ar", "x", cached_download, "data.tar.gz"
     system "tar", "xf", "data.tar.gz"
 
-    libexec.install "usr/bin/clipanchor"
+    binary = Pathname("usr/bin/clipanchor")
+    odie "Missing ClipAnchor executable" unless binary.file? && !binary.symlink? && binary.executable?
+
+    header = binary.binread(20)
+    type, machine = header.unpack("@16v2")
+    expected = { x86_64: 62, arm64: 183 }.fetch(Hardware::CPU.arch)
+    unless header.start_with?("\x7FELF\x02\x01".b) && [2, 3].include?(type) && machine == expected
+      odie "Expected a Linux #{Hardware::CPU.arch} ELF64 executable in the ClipAnchor DEB"
+    end
+
+    libexec.install binary
     share.install "usr/share/icons"
 
     (share/"applications/ClipAnchor.desktop").write <<~EOS
