@@ -1,11 +1,11 @@
 cask "clipanchor" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.0.1"
-  sha256 arm:   "abfc9bc7039cf98ec1fa83969bb9b920c116c1ce7157cbbda8937dceb721c8f1",
-         intel: "99d9b7880f2f0e518952de8a201ada76f824357414ab8cec7010a09790ce763b"
+  version "2.1.0"
+  sha256 arm:   "4590670c768653beaef9c98a3b0906fea7a6b590f7e6de2d8cd9f4106ff18597",
+         intel: "82c2c3763b2f5cc1f351d69defc67046028721a3eea493de5ab37f55c3fe4ef9"
 
-  url "https://github.com/SELFEMO/ClipAnchor/releases/download/release-v2.0.1/ClipAnchor_macOS_#{arch}.dmg"
+  url "https://github.com/SELFEMO/ClipAnchor/releases/download/release-v2.1.0/ClipAnchor_macOS_#{arch}.dmg"
   name "ClipAnchor"
   desc "Portable clipboard pinning tool"
   homepage "https://selfemo.github.io/ClipAnchor/"
