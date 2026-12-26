@@ -80,8 +80,10 @@ for (const { title, group } of software) {
         entry.cpus.push({ arch, cpu });
         console.log(title, version, os, cpu, install);
       }
-      const platform = os + ' · ' + targets.map(item => item.cpu).join(' / ');
-      expected.push('| [' + title + '](' + source + ') | ' + platform + ' | [' + type + '](./' + path + ') | `' + install + '` |');
+      if (offline) {
+        const platform = os + ' · ' + targets.map(item => item.cpu).join(' / ');
+        expected.push('| [' + title + '](' + source + ') | ' + platform + ' | [' + type + '](./' + path + ') | `' + install + '` |');
+      }
     }
   }
   const releases = [];
@@ -102,10 +104,20 @@ for (const { title, group } of software) {
 }
 
 if (offline) {
+  const cells = row => row?.trim().replace(/^\||\|$/g, '').split('|');
   for (const file of ['README.md', 'README.zh-CN.md']) {
     const text = readFileSync(join(root, file), 'utf8');
     const table = text.match(/<!-- catalog:start -->([\s\S]*?)<!-- catalog:end -->/)?.[1];
-    const actual = table?.trim().split(/\r?\n/).slice(2) || [];
+    const [header, separator, ...actual] = table?.trim().split(/\r?\n/) || [];
+    if (cells(header)?.length !== 4) {
+      console.error(file + ' — catalog header must have four columns');
+      process.exitCode = 1;
+    }
+    const dividers = cells(separator);
+    if (dividers?.length !== 4 || !dividers.every(cell => /^\s*:?-+:?\s*$/.test(cell))) {
+      console.error(file + ' — catalog separator must have four Markdown dividers');
+      process.exitCode = 1;
+    }
     for (let i = 0; i < Math.max(expected.length, actual.length); i++) {
       if (actual[i] === expected[i]) continue;
       console.error(file + ' — catalog row ' + (i + 1));
@@ -118,4 +130,5 @@ if (offline) {
 }
 
 writeFileSync(join(root, 'docs/catalog.js'), 'window.catalog = ' + JSON.stringify(apps, null, 2) + ';\n');
-console.log(apps.length, 'apps,', expected.length, 'Homebrew entries.');
+if (offline) console.log(apps.length, 'apps,', expected.length, 'Homebrew entries.');
+else console.log(apps.length, 'apps.');
