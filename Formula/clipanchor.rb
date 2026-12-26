@@ -3,15 +3,15 @@ class Clipanchor < Formula
   homepage "https://selfemo.github.io/ClipAnchor/"
 
   on_intel do
-    url "https://github.com/SELFEMO/ClipAnchor/releases/download/release-v2.0.1/ClipAnchor_Linux_x64.deb"
-    version "2.0.1"
-    sha256 "7ae3edfbd514cda4c758951ed8683ccc72bdf1406302c6c4e49e55533187e2bb"
+    url "https://github.com/SELFEMO/ClipAnchor/releases/download/release-v2.1.0/ClipAnchor_Linux_x64.deb"
+    version "2.1.0"
+    sha256 "dd61d3e92fb339b283dab6dce53f57667832c35ad7f623072545aac2348189fb"
   end
 
   on_arm do
-    url "https://github.com/SELFEMO/ClipAnchor/releases/download/release-v2.0.1/ClipAnchor_Linux_arm64.deb"
-    version "2.0.1"
-    sha256 "082a922ceda3ba7d48920ad3d3c7c8f33b96a82a900aaac01a885c21bde8a91b"
+    url "https://github.com/SELFEMO/ClipAnchor/releases/download/release-v2.1.0/ClipAnchor_Linux_arm64.deb"
+    version "2.1.0"
+    sha256 "017578b1001a620689bd9e84cb61094a7da2ac916021f7eb3a425832520cbfe5"
   end
 
   depends_on :linux
