@@ -1,11 +1,11 @@
 cask "privacy-watermark-codec" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.0.1"
-  sha256 arm:          "3b29428a30eb08d33ab66f2bed9a900d935633c2c2500b12b866fd84d11e28c4",
-         intel:        "0d4efc3d7ddb38f842fceb73c961f944cccf2f9f4cc487e10fbcf099589372bc",
-         arm64_linux:  "4d08b1b7031ffc310e18d5e1e8adb3472ffc912471fc046962a064d1fa8124b7",
-         x86_64_linux: "a2d0cf3dd02197c0c2b1d8417db6475836ebbf0ad0f7a8a6e0f21ce018ade455"
+  version "2.0.2"
+  sha256 arm:          "7f99de7c04202529e70569f0f3131adac1e353f39a14ad936fc86baa3477b575",
+         intel:        "c397bc8f36c46d87475c3110672efb24799a1c4f1cec1fce29454de56f314f28",
+         arm64_linux:  "14fc97af68a91cf23c151b6df5fef4318e65732312d0410e68dd4c05d4fe6dfd",
+         x86_64_linux: "a6c244821f373329adc05873801b8f0f9c82bf952d021a7587905073f3a33736"
 
   name "Privacy Watermark Codec"
   desc "Embed and extract encrypted watermarks in images and videos"
