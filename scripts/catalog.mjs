@@ -43,10 +43,11 @@ function readRecipe(path, type) {
     for (const [arch, key] of [['arm64', 'arm'], ['x86_64', 'intel']]) {
       if (byArch && !blocks.has(key)) continue;
       if (required && !required.includes(':' + arch) && !required.includes(':' + key)) continue;
+      const value = valueFor(variants, key);
+      if (!byArch && !required && !value) continue;
       const spec = byArch ? blocks.get(key) + '\n' + source : source;
       const checksumKey = system === 'linux' ? arch + '_linux' : key;
       const sha256 = byArch || required ? field('sha256', spec) : valueFor(hashes, checksumKey);
-      if (!sha256 && !byArch && !required) continue;
       const version = field('version', spec);
       if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(path + ': expected a stable version for ' + os + ' ' + arch);
       const tag = 'release-v' + version;
@@ -56,7 +57,6 @@ function readRecipe(path, type) {
         throw new Error(path + ': expected a GitHub release URL for ' + os + ' ' + arch + ' ' + tag);
       }
       repo = match[1];
-      const value = valueFor(variants, key);
       const asset = value ? url.replaceAll('#{arch}', value) : url;
       if (!/^[0-9a-f]{64}$/.test(sha256) || asset.includes('#{')) {
         throw new Error(path + ': invalid asset or SHA-256 for ' + os + ' ' + arch);

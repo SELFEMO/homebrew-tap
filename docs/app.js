@@ -1,6 +1,5 @@
 const tap = 'https://github.com/SELFEMO/homebrew-tap';
 const $ = selector => document.querySelector(selector);
-const params = new URL(location.href);
 const languages = ['en', 'zh'];
 const themes = ['system', 'light', 'dark'];
 let preferences;
@@ -10,7 +9,7 @@ try {
   // Preferences can be blocked for local files.
 }
 const browserLanguage = navigator.languages?.[0] || navigator.language;
-let lang = [params.searchParams.get('lang'), preferences?.getItem('selfemo-lang'), browserLanguage]
+let lang = [new URL(location.href).searchParams.get('lang'), preferences?.getItem('selfemo-lang'), browserLanguage]
   .map(value => value?.toLowerCase().split(/[-_]/)[0])
   .find(value => languages.includes(value)) || 'en';
 let theme = preferences?.getItem('selfemo-theme');
@@ -192,6 +191,7 @@ $('#language').onclick = () => {
   const position = window.scrollY;
   lang = t('zh', 'en');
   remember('lang', lang);
+  const params = new URL(location.href);
   params.searchParams.set('lang', lang);
   if (location.protocol !== 'file:') history.replaceState(null, '', params);
   render();
